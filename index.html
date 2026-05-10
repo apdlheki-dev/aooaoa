@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Chat App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-6">
+
+<div class="w-full max-w-2xl bg-slate-800 rounded-2xl p-6 shadow-2xl">
+  <h1 class="text-3xl font-bold text-center mb-6">AI Chat App</h1>
+
+  <textarea
+    id="message"
+    placeholder="Write your message..."
+    class="w-full h-40 bg-slate-700 rounded-xl p-4 outline-none mb-4"
+  ></textarea>
+
+  <button
+    onclick="sendMessage()"
+    class="w-full bg-blue-600 hover:bg-blue-700 py-3 rounded-xl font-bold"
+  >
+    Send
+  </button>
+
+  <div id="replyBox" class="hidden mt-6 bg-slate-700 rounded-xl p-4">
+    <h2 class="font-bold mb-2">Reply:</h2>
+    <p id="reply"></p>
+  </div>
+</div>
+
+<script>
+async function sendMessage() {
+  const message = document.getElementById('message').value;
+  const replyBox = document.getElementById('replyBox');
+  const reply = document.getElementById('reply');
+
+  if (!message) return;
+
+  replyBox.classList.remove('hidden');
+  reply.innerText = 'Loading...';
+
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ message })
+    });
+
+    const data = await response.json();
+
+    reply.innerText = data.reply || data.error;
+  } catch (error) {
+    reply.innerText = 'Error: ' + error.message;
+  }
+}
+</script>
+
+</body>
+</html>
